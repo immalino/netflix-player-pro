@@ -7,6 +7,70 @@
   if (window.__NPP_API_BRIDGE_LOADED__) return;
   window.__NPP_API_BRIDGE_LOADED__ = true;
 
+  function extractEpisodesFromPlayerState(videoId) {
+    try {
+      var vm =
+        window.netflix &&
+        netflix.appContext &&
+        netflix.appContext.state &&
+        netflix.appContext.state.playerApp &&
+        netflix.appContext.state.playerApp.getState &&
+        netflix.appContext.state.playerApp.getState().videoPlayer &&
+        netflix.appContext.state.playerApp.getState().videoPlayer.videoMetadata;
+
+      if (!vm) return null;
+
+      var entry = vm[videoId] || vm[Object.keys(vm)[0]];
+      if (!entry) return null;
+
+      var meta = (entry._metadataObject && (entry._metadataObject.video || entry._metadataObject)) || {};
+      var isShow = meta.type === 'show' || (Array.isArray(entry._seasons) && entry._seasons.length > 0) || (Array.isArray(meta.seasons) && meta.seasons.length > 0);
+      if (!isShow) {
+        return { isSeries: false, seasons: [] };
+      }
+
+      var showTitle = meta.title || '';
+      var currentId = String(meta.currentEpisode || videoId);
+      var rawSeasons = Array.isArray(entry._seasons) && entry._seasons.length > 0
+        ? entry._seasons.map(function (s) { return s._season || s._metadata || s; })
+        : (meta.seasons || []);
+
+      var seasons = rawSeasons.map(function (s, sIdx) {
+        var sNum = s.seq || (sIdx + 1);
+        var sName = s.title || s.longName || ('Season ' + sNum);
+        var rawEps = Array.isArray(s.episodes) ? s.episodes : [];
+        var episodes = rawEps.map(function (ep, eIdx) {
+          var epId = String(ep.episodeId || ep.id || '');
+          var epNum = ep.seq || (eIdx + 1);
+          return {
+            videoId: epId,
+            season: sNum,
+            episode: epNum,
+            title: ep.title || ('Episode ' + epNum),
+            runtime: ep.runtime || ep.displayRuntime || 0,
+            isCurrent: epId === currentId || epId === String(videoId)
+          };
+        }).filter(function (ep) { return !!ep.videoId; });
+
+        return {
+          seasonNumber: sNum,
+          name: sName,
+          shortName: s.shortName || ('S' + sNum),
+          episodes: episodes
+        };
+      }).filter(function (s) { return s.episodes.length > 0; });
+
+      return {
+        isSeries: true,
+        showId: String(meta.id || ''),
+        showTitle: showTitle,
+        seasons: seasons
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
   function getPlayer() {
     try {
       var vp = netflix.appContext.state.playerApp.getAPI().videoPlayer;
@@ -131,6 +195,25 @@
         }
       } catch (e) {
         console.warn('[NPP] Set audio track failed:', e);
+      }
+    }
+
+    if (event.data.type === 'NPP_GET_EPISODES') {
+      try {
+        var player = getPlayer();
+        var match = window.location.pathname.match(/\/watch\/(\d+)/);
+        var videoId = (player && typeof player.getMovieId === 'function' && String(player.getMovieId())) || (match && match[1]);
+
+        if (!videoId) {
+          window.postMessage({ source: 'NPP', type: 'NPP_EPISODES_RESULT', data: null }, '*');
+          return;
+        }
+
+        var data = extractEpisodesFromPlayerState(videoId);
+        window.postMessage({ source: 'NPP', type: 'NPP_EPISODES_RESULT', data: data }, '*');
+      } catch (e) {
+        console.warn('[NPP] Get episodes failed:', e);
+        window.postMessage({ source: 'NPP', type: 'NPP_EPISODES_RESULT', data: null }, '*');
       }
     }
   });

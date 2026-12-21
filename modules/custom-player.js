@@ -17,6 +17,8 @@
     fullscreen: `<svg viewBox="0 0 24 24"><path d="M3 3h6v2H5v4H3zm12 0h6v6h-2V5h-4zM3 15h2v4h4v2H3zm16 0h2v6h-6v-2h4z"/></svg>`,
     exitFull: `<svg viewBox="0 0 24 24"><path d="M7 3h2v6H3V7h4zm8 0h2v4h4v2h-6zM3 15h6v6H7v-4H3zm12 0h6v2h-4v4h-2z"/></svg>`,
     audSub: `<svg viewBox="0 0 24 24"><path d="M2 3h20v15h-6l-4 4v-4H2zm2 2v11h10v2l2-2h6V5zm2 3h5v2H6zm7 0h5v2h-5zm-7 4h3v2H6zm5 0h7v2h-7z"/></svg>`,
+    nextEp: `<svg viewBox="0 0 24 24"><path d="M5 5l11 7-11 7zM18 5h2.5v14H18z"/></svg>`,
+    episodes: `<svg viewBox="0 0 24 24"><path d="M8 3h13v11H8zm2 2v7h9V5zM5 6h2v11h11v2H5zM2 9h2v11h11v2H2z"/></svg>`,
     help: `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-1-3h2v2h-2zm1-10a3.5 3.5 0 0 0-3.5 3.5h2a1.5 1.5 0 1 1 2.4 1.2c-1 .8-1.9 1.4-1.9 3.3h2c0-1.2.5-1.5 1.3-2.2A3.5 3.5 0 0 0 12 7z"/></svg>`,
     lrPrev: `<svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>`,
     lrNext: `<svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>`,
@@ -54,6 +56,9 @@
       this.isSpeedOpen = false;
       this.isAudSubOpen = false;
       this.isHelpOpen = false;
+      this.isEpsOpen = false;
+      this._seriesData = null;
+      this._epFetchAttempts = 0;
       this.hideTimer = null;
       this.wasPlaying = false;
       this.el = {};
@@ -64,6 +69,7 @@
       this._bindKeys();
       this._hideNetflix();
       this._restoreLastSubtitle();
+      this._fetchEpisodes();
     }
 
     /* -------------------------------------------------------
@@ -213,6 +219,21 @@
       `;
       audSubWrap.append(audSubBtn, audSubPanel);
 
+      // Next Episode button (hidden until series next episode is known)
+      const nextEpBtn = btn('npp-next-ep-btn', ICONS.nextEp, 'Episode berikutnya');
+      nextEpBtn.style.display = 'none';
+
+      // Episodes popover (hidden until series is detected)
+      const epWrap = document.createElement('div');
+      epWrap.className = 'npp-wrap';
+      epWrap.style.display = 'none';
+      const epBtn = btn('npp-ep-btn', ICONS.episodes, 'Daftar Episode');
+      const epPanel = document.createElement('div');
+      epPanel.id = 'npp-ep-panel';
+      epPanel.className = 'npp-panel npp-eps-panel';
+      epPanel.innerHTML = `<div class="npp-track-loading">Memuat episode...</div>`;
+      epWrap.append(epBtn, epPanel);
+
       const fsBtn = btn('npp-fullscreen-btn', ICONS.fullscreen, 'Layar penuh (F)');
 
       // LR info tooltip
@@ -222,7 +243,7 @@
 
       row.append(
         playBtn, backBtn, fwdBtn, volGrp, titleEl, spacer,
-        lrCtrl, helpWrap, speedWrap, audSubWrap, fsBtn, lrInfo
+        lrCtrl, helpWrap, nextEpBtn, epWrap, speedWrap, audSubWrap, fsBtn, lrInfo
       );
 
       ctrl.appendChild(row);
@@ -242,6 +263,7 @@
         playBtn, backBtn, fwdBtn, muteBtn, volSlider, titleEl,
         lrCtrl, lrPrev, lrReplay, lrNext, lrInfo,
         helpBtn, helpPanel,
+        nextEpBtn, epWrap, epBtn, epPanel,
         speedBtn, speedMenu,
         audSubBtn, audSubPanel,
         fsBtn,
@@ -323,14 +345,42 @@
       });
       e.helpPanel.addEventListener('click', (ev) => ev.stopPropagation());
 
-      // Listen for track results from MAIN world
-      window.addEventListener('message', (ev) => {
-        if (!ev.data || ev.data.source !== 'NPP' || ev.data.type !== 'NPP_TRACKS_RESULT') return;
-        if (this._pendingAutoRestore) {
-          this._handleAutoRestoreTracks(ev.data.tracks);
+      // Next Episode button
+      e.nextEpBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (this._nextEpisode && this._nextEpisode.videoId) {
+          window.location.assign('/watch/' + this._nextEpisode.videoId);
         }
-        if (this.isAudSubOpen) {
-          this._renderTracks(ev.data.tracks, ev.data.error);
+      });
+
+      // Episodes panel
+      e.epBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const wasOpen = this.isEpsOpen;
+        this._closeAllModals();
+        if (!wasOpen) {
+          this.isEpsOpen = true;
+          e.epPanel.classList.add('visible');
+          if (!this._seriesData) {
+            this._fetchEpisodes();
+          }
+        }
+      });
+      e.epPanel.addEventListener('click', (ev) => ev.stopPropagation());
+
+      // Listen for track & episode results from MAIN world
+      window.addEventListener('message', (ev) => {
+        if (!ev.data || ev.data.source !== 'NPP') return;
+        if (ev.data.type === 'NPP_TRACKS_RESULT') {
+          if (this._pendingAutoRestore) {
+            this._handleAutoRestoreTracks(ev.data.tracks);
+          }
+          if (this.isAudSubOpen) {
+            this._renderTracks(ev.data.tracks, ev.data.error);
+          }
+        }
+        if (ev.data.type === 'NPP_EPISODES_RESULT') {
+          this._handleEpisodesResult(ev.data.data);
         }
       });
 
@@ -394,6 +444,10 @@
         if (this.isHelpOpen && !e.helpPanel.contains(ev.target) && ev.target !== e.helpBtn) {
           this.isHelpOpen = false;
           e.helpPanel.classList.remove('visible');
+        }
+        if (this.isEpsOpen && !e.epPanel.contains(ev.target) && ev.target !== e.epBtn) {
+          this.isEpsOpen = false;
+          e.epPanel.classList.remove('visible');
         }
       });
 
@@ -564,7 +618,7 @@
        ------------------------------------------------------- */
     _showControls() {
       this.el.root.classList.remove('npp-hidden');
-      this.el.titleEl.textContent = this._getTitle();
+      this._updateTitle();
       clearTimeout(this.hideTimer);
       this._startAutoHide();
     }
@@ -572,7 +626,7 @@
     _startAutoHide() {
       clearTimeout(this.hideTimer);
       this.hideTimer = setTimeout(() => {
-        if (!this.video.paused && !this.isDragging && !this.isSpeedOpen && !this.isAudSubOpen && !this.isHelpOpen) {
+        if (!this.video.paused && !this.isDragging && !this.isSpeedOpen && !this.isAudSubOpen && !this.isHelpOpen && !this.isEpsOpen) {
           this.el.root.classList.add('npp-hidden');
         }
       }, 3000);
@@ -584,6 +638,8 @@
         this._showControls();
         if (this._restoredUrl !== window.location.href) {
           this._restoreLastSubtitle();
+          this._epFetchAttempts = 0;
+          this._fetchEpisodes();
         }
       }
     }
@@ -610,9 +666,136 @@
       this.isSpeedOpen = false;
       this.isAudSubOpen = false;
       this.isHelpOpen = false;
+      this.isEpsOpen = false;
       this.el.speedMenu.classList.remove('visible');
       this.el.audSubPanel.classList.remove('visible');
       this.el.helpPanel.classList.remove('visible');
+      this.el.epPanel.classList.remove('visible');
+    }
+
+    /* -------------------------------------------------------
+       Series & Episodes list
+       ------------------------------------------------------- */
+    _updateTitle() {
+      if (this._seriesData && this._seriesData.isSeries && this._currentEpisode) {
+        const ep = this._currentEpisode;
+        const show = this._seriesData.showTitle || this._getTitle();
+        this.el.titleEl.innerHTML = `${this._esc(show)}<small>S${ep.season}:E${ep.episode}&nbsp; ${this._esc(ep.title)}</small>`;
+      } else {
+        this.el.titleEl.textContent = this._getTitle();
+      }
+    }
+
+    _esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    _fetchEpisodes() {
+      window.postMessage({ source: 'NPP', type: 'NPP_GET_EPISODES' }, '*');
+    }
+
+    _handleEpisodesResult(data) {
+      if (!data) {
+        if (this._epFetchAttempts < 4) {
+          this._epFetchAttempts++;
+          setTimeout(() => this._fetchEpisodes(), 1000);
+        }
+        return;
+      }
+
+      if (!data.isSeries || !data.seasons || data.seasons.length === 0) {
+        this.el.epWrap.style.display = 'none';
+        this.el.nextEpBtn.style.display = 'none';
+        return;
+      }
+
+      this._seriesData = data;
+      this.el.epWrap.style.display = 'flex';
+
+      // Flatten all episodes to find current & next episode
+      const allEps = [];
+      let currentSeasonIdx = 0;
+      data.seasons.forEach((s, idx) => {
+        s.episodes.forEach((ep) => {
+          allEps.push(ep);
+          if (ep.isCurrent) currentSeasonIdx = idx;
+        });
+      });
+
+      const curIdx = allEps.findIndex((ep) => ep.isCurrent);
+      this._currentEpisode = curIdx >= 0 ? allEps[curIdx] : null;
+      this._nextEpisode = curIdx >= 0 && curIdx + 1 < allEps.length ? allEps[curIdx + 1] : null;
+      this.el.nextEpBtn.style.display = this._nextEpisode ? 'flex' : 'none';
+
+      this._updateTitle();
+      this._renderEpisodes(currentSeasonIdx);
+    }
+
+    _renderEpisodes(seasonIdx) {
+      const data = this._seriesData;
+      if (!data || !data.seasons || !data.seasons.length) return;
+
+      const idx = Math.max(0, Math.min(seasonIdx, data.seasons.length - 1));
+      const season = data.seasons[idx];
+      const panel = this.el.epPanel;
+      panel.innerHTML = '';
+
+      const header = document.createElement('div');
+      header.className = 'npp-eps-header';
+
+      const title = document.createElement('h4');
+      title.textContent = data.showTitle || season.name;
+      header.appendChild(title);
+
+      if (data.seasons.length > 1) {
+        const select = document.createElement('select');
+        select.className = 'npp-season-select';
+        data.seasons.forEach((s, sIdx) => {
+          const opt = document.createElement('option');
+          opt.value = sIdx;
+          opt.textContent = s.name || `Season ${s.seasonNumber}`;
+          if (sIdx === idx) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.addEventListener('change', (ev) => {
+          this._renderEpisodes(Number(ev.target.value));
+        });
+        header.appendChild(select);
+      }
+
+      const list = document.createElement('div');
+      list.className = 'npp-ep-list';
+
+      season.episodes.forEach((ep) => {
+        const item = document.createElement('button');
+        item.className = 'npp-ep' + (ep.isCurrent ? ' active' : '');
+        const mins = ep.runtime ? `${Math.round(ep.runtime / 60)}m` : '';
+        item.innerHTML = `
+          <span class="npp-ep-num">E${ep.episode}</span>
+          <span class="npp-ep-title">${this._esc(ep.title)}</span>
+          ${mins ? `<span class="npp-ep-dur">${mins}</span>` : ''}
+        `;
+        item.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          this._closeAllModals();
+          if (!ep.isCurrent && ep.videoId) {
+            window.location.assign('/watch/' + ep.videoId);
+          }
+        });
+        list.appendChild(item);
+      });
+
+      panel.append(header, list);
+
+      // Scroll active episode into view
+      const activeEl = list.querySelector('.npp-ep.active');
+      if (activeEl) {
+        setTimeout(() => activeEl.scrollIntoView({ block: 'nearest' }), 0);
+      }
     }
 
     _fetchTracks() {

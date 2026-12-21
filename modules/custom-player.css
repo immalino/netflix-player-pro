@@ -251,6 +251,13 @@
   color: var(--npp-text);
 }
 
+#npp-title small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--npp-dim);
+  margin-left: 10px;
+}
+
 /* --- LR (Language Reactor) Controls --- */
 #npp-lr-controls {
   display: flex;
@@ -391,6 +398,109 @@
   padding: 12px 6px;
   max-height: 52vh;
   overflow-y: auto;
+}
+
+/* --- Episodes Panel --- */
+.npp-eps-panel {
+  width: min(440px, 90vw);
+  padding: 16px 0 10px;
+  flex-direction: column;
+  max-height: 60vh;
+}
+
+.npp-eps-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 22px 12px;
+  border-bottom: 1px solid #3a3a3a;
+}
+
+.npp-eps-header h4 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--npp-text);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.npp-season-select {
+  background: #333;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.npp-ep-list {
+  overflow-y: auto;
+  padding-top: 6px;
+}
+
+.npp-ep-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.npp-ep-list::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 3px;
+}
+
+.npp-ep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 22px;
+  color: var(--npp-dim);
+  cursor: pointer;
+  font-size: 15px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-family: inherit;
+  width: 100%;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.npp-ep:hover {
+  background: #3a3a3a;
+  color: #fff;
+}
+
+.npp-ep.active {
+  color: #fff;
+  font-weight: 700;
+  background: rgba(229, 9, 20, 0.12);
+}
+
+.npp-ep-num {
+  min-width: 34px;
+  color: var(--npp-dim);
+  font-weight: 600;
+}
+
+.npp-ep.active .npp-ep-num {
+  color: var(--npp-red);
+}
+
+.npp-ep-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.npp-ep-dur {
+  font-size: 12px;
+  color: var(--npp-dim);
+  flex-shrink: 0;
 }
 
 /* --- Help Panel --- */
