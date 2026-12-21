@@ -9,8 +9,8 @@
   const ICONS = {
     play: `<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>`,
     pause: `<svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>`,
-    skipBack: `<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="17" font-size="7.5" font-weight="700" text-anchor="middle" fill="#000">10</text></svg>`,
-    skipFwd: `<svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="17" font-size="7.5" font-weight="700" text-anchor="middle" fill="#000">10</text></svg>`,
+    skipBack: `<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="15.8" font-size="7" font-weight="700" text-anchor="middle" fill="#fff">10</text></svg>`,
+    skipFwd: `<svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="15.8" font-size="7" font-weight="700" text-anchor="middle" fill="#fff">10</text></svg>`,
     volHigh: `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>`,
     volLow: `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>`,
     volMute: `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13 1.4L17.4 9 19.5 11.1 21.6 9 23 10.4 20.9 12.5 23 14.6 21.6 16 19.5 13.9 17.4 16 16 14.6 18.1 12.5z"/></svg>`,
@@ -20,9 +20,6 @@
     nextEp: `<svg viewBox="0 0 24 24"><path d="M5 5l11 7-11 7zM18 5h2.5v14H18z"/></svg>`,
     episodes: `<svg viewBox="0 0 24 24"><path d="M8 3h13v11H8zm2 2v7h9V5zM5 6h2v11h11v2H5zM2 9h2v11h11v2H2z"/></svg>`,
     help: `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-1-3h2v2h-2zm1-10a3.5 3.5 0 0 0-3.5 3.5h2a1.5 1.5 0 1 1 2.4 1.2c-1 .8-1.9 1.4-1.9 3.3h2c0-1.2.5-1.5 1.3-2.2A3.5 3.5 0 0 0 12 7z"/></svg>`,
-    lrPrev: `<svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>`,
-    lrNext: `<svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>`,
-    lrReplay: `<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>`,
     centerPlay: `<svg viewBox="0 0 24 24" width="44" height="44"><path d="M6 4l14 8-14 8z" fill="white"/></svg>`,
     centerPause: `<svg viewBox="0 0 24 24" width="44" height="44"><path d="M5 4h5v16H5zM14 4h5v16h-5z" fill="white"/></svg>`,
     centerFwd: `<svg viewBox="0 0 24 24" width="44" height="44"><polygon points="2,4 12,12 2,20" fill="white"/><polygon points="12,4 22,12 12,20" fill="white"/></svg>`,
@@ -154,15 +151,6 @@
       const spacer = document.createElement('div');
       spacer.className = 'npp-spacer';
 
-      // LR nav (hidden until detected)
-      const lrCtrl = document.createElement('div');
-      lrCtrl.id = 'npp-lr-controls';
-      lrCtrl.style.display = 'none';
-      const lrPrev = btn('npp-lr-prev', ICONS.lrPrev, 'Subtitle Sebelumnya');
-      const lrReplay = btn('npp-lr-replay', ICONS.lrReplay, 'Replay Subtitle');
-      const lrNext = btn('npp-lr-next', ICONS.lrNext, 'Subtitle Berikutnya');
-      lrCtrl.append(lrPrev, lrReplay, lrNext);
-
       // Help popover
       const helpWrap = document.createElement('div');
       helpWrap.className = 'npp-wrap npp-hide-s';
@@ -236,14 +224,9 @@
 
       const fsBtn = btn('npp-fullscreen-btn', ICONS.fullscreen, 'Layar penuh (F)');
 
-      // LR info tooltip
-      const lrInfo = document.createElement('div');
-      lrInfo.id = 'npp-lr-info';
-      lrInfo.textContent = 'Install Language Reactor untuk fitur kontrol subtitle LR.';
-
       row.append(
         playBtn, backBtn, fwdBtn, volGrp, titleEl, spacer,
-        lrCtrl, helpWrap, nextEpBtn, epWrap, speedWrap, audSubWrap, fsBtn, lrInfo
+        helpWrap, nextEpBtn, epWrap, speedWrap, audSubWrap, fsBtn
       );
 
       ctrl.appendChild(row);
@@ -261,7 +244,6 @@
         root, center, ctrl,
         progWrap, progBar, progBuf, progFill, progHandle, progTip, timeDisp,
         playBtn, backBtn, fwdBtn, muteBtn, volSlider, titleEl,
-        lrCtrl, lrPrev, lrReplay, lrNext, lrInfo,
         helpBtn, helpPanel,
         nextEpBtn, epWrap, epBtn, epPanel,
         speedBtn, speedMenu,

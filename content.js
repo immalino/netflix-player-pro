@@ -5,7 +5,6 @@
   const NPP = (window.NetflixPlayerPro = window.NetflixPlayerPro || {});
 
   let playerInstance = null;
-  let lrProxyInstance = null;
   let lastAutoActivatedUrl = null;
 
   function activate(mode) {
@@ -18,14 +17,13 @@
       return;
     }
 
-    // -- FULL_MODE: overlay + Custom Player + LR Proxy --
+    // -- FULL_MODE: overlay + Custom Player --
     if (mode === 'FULL_MODE') {
       if (NPP.hideOverlay) NPP.hideOverlay();
 
       // Jika elemen <video> lama sudah terlepas dari DOM (navigasi SPA), buat ulang instance
       if (playerInstance && (!playerInstance.video || !playerInstance.video.isConnected)) {
         playerInstance = null;
-        lrProxyInstance = null;
       }
 
       // Inject Custom Player (sekali per video)
@@ -35,12 +33,6 @@
       } else if (playerInstance) {
         playerInstance.show();
         console.log('[NPP] Custom Player Pro ditampilkan kembali.');
-      }
-
-      // Inject Language Reactor Proxy (sekali per player)
-      if (!lrProxyInstance && NPP.LRProxy && playerInstance) {
-        lrProxyInstance = new NPP.LRProxy(playerInstance);
-        console.log('[NPP] Language Reactor Proxy diaktifkan.');
       }
     }
   }

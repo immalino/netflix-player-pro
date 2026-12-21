@@ -258,15 +258,6 @@
   margin-left: 10px;
 }
 
-/* --- LR (Language Reactor) Controls --- */
-#npp-lr-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-right: 10px;
-  border-right: 1px solid #444;
-}
-
 /* --- Popover Wrap & Panels --- */
 .npp-wrap {
   position: relative;
@@ -595,27 +586,6 @@
   padding: 1px 6px;
   border-radius: 3px;
   margin-right: 8px;
-}
-
-/* --- LR Not Detected Info --- */
-#npp-lr-info {
-  position: absolute;
-  bottom: 62px;
-  right: 90px;
-  background: var(--npp-panel);
-  border-radius: 4px;
-  padding: 12px 16px;
-  color: var(--npp-dim);
-  font-size: 13px;
-  display: none;
-  max-width: 240px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
-  z-index: 10;
-  line-height: 1.4;
-}
-
-#npp-lr-info.visible {
-  display: block;
 }
 
 /* --- Responsive --- */

@@ -32,7 +32,6 @@ function activateExtension(tab) {
         files: [
           'modules/overlay-hider.js',
           'modules/custom-player.js',
-          'modules/lr-proxy.js',
           'content.js'
         ]
       }).then(() => {
