@@ -402,10 +402,10 @@
 
 /* --- Episodes Panel --- */
 .npp-eps-panel {
-  width: min(440px, 90vw);
+  width: min(560px, 92vw);
   padding: 16px 0 10px;
   flex-direction: column;
-  max-height: 60vh;
+  max-height: 68vh;
 }
 
 .npp-eps-header {
@@ -455,13 +455,14 @@
 
 .npp-ep {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 22px;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 22px;
   color: var(--npp-dim);
   cursor: pointer;
-  font-size: 15px;
+  font-size: 14px;
   border: 0;
+  border-bottom: 1px solid #333;
   background: none;
   text-align: left;
   font-family: inherit;
@@ -469,21 +470,82 @@
   transition: background 0.12s ease, color 0.12s ease;
 }
 
+.npp-ep:last-child {
+  border-bottom: 0;
+}
+
 .npp-ep:hover {
-  background: #3a3a3a;
+  background: #353535;
   color: #fff;
 }
 
 .npp-ep.active {
   color: #fff;
-  font-weight: 700;
-  background: rgba(229, 9, 20, 0.12);
+  background: rgba(229, 9, 20, 0.14);
+}
+
+.npp-ep-thumb-wrap {
+  position: relative;
+  width: 128px;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #181818;
+  flex-shrink: 0;
+}
+
+.npp-ep-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.npp-ep-play-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.npp-ep:hover .npp-ep-play-badge,
+.npp-ep.active .npp-ep-play-badge {
+  opacity: 1;
+}
+
+.npp-ep-play-badge svg {
+  width: 28px;
+  height: 28px;
+  fill: #fff;
+}
+
+.npp-ep.active .npp-ep-play-badge svg {
+  fill: var(--npp-red);
+}
+
+.npp-ep-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.npp-ep-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .npp-ep-num {
-  min-width: 34px;
   color: var(--npp-dim);
-  font-weight: 600;
+  font-weight: 700;
+  margin-right: 6px;
 }
 
 .npp-ep.active .npp-ep-num {
@@ -491,16 +553,29 @@
 }
 
 .npp-ep-title {
-  flex: 1;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  flex: 1;
 }
 
 .npp-ep-dur {
   font-size: 12px;
   color: var(--npp-dim);
   flex-shrink: 0;
+}
+
+.npp-ep-synopsis {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--npp-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* --- Help Panel --- */
@@ -573,6 +648,12 @@
   }
   #npp-controls-row {
     gap: 4px;
+  }
+  .npp-ep-thumb-wrap {
+    width: 96px;
+  }
+  .npp-ep-synopsis {
+    -webkit-line-clamp: 2;
   }
 }
 

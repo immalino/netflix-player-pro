@@ -774,10 +774,21 @@
         const item = document.createElement('button');
         item.className = 'npp-ep' + (ep.isCurrent ? ' active' : '');
         const mins = ep.runtime ? `${Math.round(ep.runtime / 60)}m` : '';
+        const thumbHtml = ep.thumb
+          ? `<img class="npp-ep-thumb" src="${this._esc(ep.thumb)}" alt="" loading="lazy">`
+          : '';
         item.innerHTML = `
-          <span class="npp-ep-num">E${ep.episode}</span>
-          <span class="npp-ep-title">${this._esc(ep.title)}</span>
-          ${mins ? `<span class="npp-ep-dur">${mins}</span>` : ''}
+          <div class="npp-ep-thumb-wrap">
+            ${thumbHtml}
+            <div class="npp-ep-play-badge">${ICONS.play}</div>
+          </div>
+          <div class="npp-ep-body">
+            <div class="npp-ep-top">
+              <span class="npp-ep-title"><span class="npp-ep-num">${ep.episode}.</span>${this._esc(ep.title)}</span>
+              ${mins ? `<span class="npp-ep-dur">${mins}</span>` : ''}
+            </div>
+            ${ep.synopsis ? `<div class="npp-ep-synopsis">${this._esc(ep.synopsis)}</div>` : ''}
+          </div>
         `;
         item.addEventListener('click', (ev) => {
           ev.stopPropagation();

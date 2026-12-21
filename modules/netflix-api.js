@@ -42,11 +42,17 @@
         var episodes = rawEps.map(function (ep, eIdx) {
           var epId = String(ep.episodeId || ep.id || '');
           var epNum = ep.seq || (eIdx + 1);
+          var thumb =
+            (Array.isArray(ep.thumbs) && ep.thumbs[0] && ep.thumbs[0].url) ||
+            (Array.isArray(ep.stills) && ep.stills[0] && ep.stills[0].url) ||
+            '';
           return {
             videoId: epId,
             season: sNum,
             episode: epNum,
             title: ep.title || ('Episode ' + epNum),
+            synopsis: ep.synopsis || '',
+            thumb: thumb,
             runtime: ep.runtime || ep.displayRuntime || 0,
             isCurrent: epId === currentId || epId === String(videoId)
           };
