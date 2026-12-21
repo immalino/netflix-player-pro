@@ -85,6 +85,11 @@
       center.innerHTML = ICONS.centerPlay;
       root.appendChild(center);
 
+      // Loading spinner
+      const spinner = document.createElement('div');
+      spinner.id = 'npp-spinner';
+      root.appendChild(spinner);
+
       // Bottom controls wrapper
       const ctrl = document.createElement('div');
       ctrl.id = 'npp-controls';
@@ -241,7 +246,7 @@
       parent.classList.add('npp-active');
 
       this.el = {
-        root, center, ctrl,
+        root, center, spinner, ctrl,
         progWrap, progBar, progBuf, progFill, progHandle, progTip, timeDisp,
         playBtn, backBtn, fwdBtn, muteBtn, volSlider, titleEl,
         helpBtn, helpPanel,
@@ -262,10 +267,32 @@
     _bind() {
       const e = this.el;
 
-      // Play / pause
+      // Play / pause & fullscreen (cegah konflik dengan listener bawaan Netflix)
       e.playBtn.addEventListener('click', (ev) => { ev.stopPropagation(); this.togglePlay(); });
-      this.video.addEventListener('click', () => this.togglePlay());
-      this.video.addEventListener('dblclick', () => this.toggleFS());
+      this.video.addEventListener('click', (ev) => {
+        if (this.el.root && this.el.root.style.display === 'none') return;
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+
+        if (this.isSpeedOpen || this.isAudSubOpen || this.isHelpOpen || this.isEpsOpen) {
+          this._closeAllModals();
+          return;
+        }
+
+        clearTimeout(this._clickTimer);
+        this._clickTimer = setTimeout(() => {
+          this.togglePlay();
+        }, 220);
+      }, true);
+
+      this.video.addEventListener('dblclick', (ev) => {
+        if (this.el.root && this.el.root.style.display === 'none') return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        clearTimeout(this._clickTimer);
+        this.toggleFS();
+      }, true);
 
       // Skip
       e.backBtn.addEventListener('click', (ev) => { ev.stopPropagation(); this.skip(-10); });
@@ -399,8 +426,15 @@
       this.video.addEventListener('pause', () => this._playUI());
       this.video.addEventListener('volumechange', () => this._volUI());
       this.video.addEventListener('progress', () => this._bufUI());
+      this.video.addEventListener('waiting', () => this._showSpinner());
+      this.video.addEventListener('seeking', () => this._showSpinner());
+      this.video.addEventListener('seeked', () => this._hideSpinner());
+      this.video.addEventListener('canplay', () => this._hideSpinner());
+      this.video.addEventListener('playing', () => {
+        this._hideSpinner();
+        this._reverifySavedSubtitle();
+      });
       this.video.addEventListener('loadeddata', () => this._reverifySavedSubtitle());
-      this.video.addEventListener('playing', () => this._reverifySavedSubtitle());
       document.addEventListener('fullscreenchange', () => this._fsUI());
 
       // Auto-hide
@@ -503,6 +537,10 @@
     }
 
     toggleFS() {
+      const now = Date.now();
+      if (this._fsCooldownUntil && now < this._fsCooldownUntil) return;
+      this._fsCooldownUntil = now + 350;
+
       const target =
         document.querySelector('.watch-video') ||
         document.querySelector('.nfp-video-player-container') ||
@@ -526,8 +564,22 @@
     _seekNetflix(timeSec) {
       this._seekTargetTime = timeSec;
       this._seekLockUntil = Date.now() + 1200;
+      this._showSpinner();
       const timeMs = Math.round(timeSec * 1000);
       window.postMessage({ source: 'NPP', type: 'NPP_SEEK', timeMs: timeMs }, '*');
+    }
+
+    _showSpinner() {
+      if (!this.el.spinner) return;
+      this.el.spinner.classList.add('visible');
+      clearTimeout(this._spinnerTimer);
+      this._spinnerTimer = setTimeout(() => this._hideSpinner(), 6000);
+    }
+
+    _hideSpinner() {
+      if (!this.el.spinner) return;
+      this.el.spinner.classList.remove('visible');
+      clearTimeout(this._spinnerTimer);
     }
 
     _progHover(ev) {
@@ -555,6 +607,9 @@
           return;
         }
         this._seekLockUntil = 0;
+        this._hideSpinner();
+      } else if (!this.video.seeking && this.video.readyState >= 3) {
+        this._hideSpinner();
       }
       this._renderProg(this.video.currentTime, this.video.duration);
     }
