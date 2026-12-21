@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Netflix Player Pro",
+  "version": "2.0",
+  "description": "Custom Player, Overlay Hider, & Language Reactor Proxy untuk Netflix.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "Netflix Player Pro (Ctrl+Space)"
+  },
+  "commands": {
+    "activate": {
+      "suggested_key": {
+        "default": "Ctrl+Space",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Activate Netflix Player Pro"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.netflix.com/*"],
+      "js": [
+        "modules/overlay-hider.js",
+        "modules/custom-player.js",
+        "modules/lr-proxy.js",
+        "content.js"
+      ],
+      "css": ["modules/custom-player.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*.netflix.com/*"],
+      "js": ["modules/netflix-api.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

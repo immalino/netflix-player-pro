@@ -1,0 +1,476 @@
+/* ============================================================
+   Netflix Player Pro — Custom Player Styles
+   Netflix Dark & Red Redesign
+   ============================================================ */
+
+:root {
+  --npp-red: #e50914;
+  --npp-panel: #262626;
+  --npp-text: #fff;
+  --npp-dim: #b3b3b3;
+  --npp-track: #5a5a5a;
+}
+
+/* --- Main Container --- */
+#npp-player {
+  position: absolute;
+  inset: 0;
+  z-index: 99999;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--npp-text);
+  user-select: none;
+  pointer-events: none; /* Tembus klik — agar panel Language Reactor tetap bisa diklik */
+}
+
+#npp-player.npp-hidden #npp-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --- Center Indicator (play/pause/skip feedback) --- */
+#npp-center-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.75);
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  width: 82px;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+#npp-center-indicator.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* --- Bottom Controls Bar --- */
+#npp-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 60px 4% calc(18px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  opacity: 1;
+  transition: opacity 0.25s ease;
+  pointer-events: auto;
+}
+
+/* --- Seek / Progress Bar --- */
+#npp-progress-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+#npp-progress-bar {
+  position: relative;
+  flex: 1;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+#npp-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--npp-track);
+  transition: height 0.1s ease;
+}
+
+#npp-progress-buffered {
+  position: absolute;
+  left: 0;
+  height: 3px;
+  background: #8a8a8a;
+  width: 0;
+  pointer-events: none;
+  transition: height 0.1s ease;
+}
+
+#npp-progress-filled {
+  position: absolute;
+  left: 0;
+  height: 3px;
+  background: var(--npp-red);
+  width: 0;
+  pointer-events: none;
+  transition: height 0.1s ease;
+}
+
+#npp-progress-bar:hover #npp-progress-track,
+#npp-progress-bar:hover #npp-progress-buffered,
+#npp-progress-bar:hover #npp-progress-filled {
+  height: 6px;
+}
+
+#npp-progress-handle {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--npp-red);
+  transform: translate(-50%, 0);
+  left: 0;
+  pointer-events: none;
+  transition: transform 0.1s ease;
+}
+
+#npp-progress-bar:hover #npp-progress-handle {
+  transform: translate(-50%, 0) scale(1.3);
+}
+
+#npp-progress-tooltip {
+  position: absolute;
+  bottom: 30px;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 13px;
+  display: none;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+#npp-time-display {
+  font-size: 15px;
+  color: var(--npp-text);
+  min-width: 92px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Controls Row --- */
+#npp-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.npp-spacer {
+  flex: 1;
+}
+
+/* --- Icon Buttons --- */
+.npp-btn {
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: transform 0.12s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.npp-btn:hover {
+  transform: scale(1.18);
+}
+
+.npp-btn:active {
+  transform: scale(0.95);
+}
+
+.npp-btn:focus-visible,
+.npp-opt:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.npp-btn svg {
+  width: 30px;
+  height: 30px;
+  fill: #fff;
+}
+
+.npp-text-btn {
+  font-size: 15px;
+  font-weight: 700;
+  width: auto;
+  min-width: 46px;
+  padding: 0 8px;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+  color: #fff;
+}
+
+/* --- Volume Group --- */
+#npp-volume-group {
+  display: flex;
+  align-items: center;
+}
+
+#npp-volume-slider {
+  width: 0;
+  opacity: 0;
+  transition: width 0.2s ease, opacity 0.2s ease;
+  accent-color: var(--npp-red);
+  cursor: pointer;
+  margin-right: 0;
+}
+
+#npp-volume-group:hover #npp-volume-slider,
+#npp-volume-group:focus-within #npp-volume-slider {
+  width: 90px;
+  opacity: 1;
+  margin-right: 8px;
+}
+
+/* --- Video Title --- */
+#npp-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-left: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 34vw;
+  color: var(--npp-text);
+}
+
+/* --- LR (Language Reactor) Controls --- */
+#npp-lr-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 10px;
+  border-right: 1px solid #444;
+}
+
+/* --- Popover Wrap & Panels --- */
+.npp-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.npp-panel {
+  position: absolute;
+  right: -10px;
+  bottom: 62px;
+  background: var(--npp-panel);
+  border-radius: 4px;
+  padding: 22px 8px 12px;
+  display: none;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+  z-index: 10;
+}
+
+.npp-panel.visible {
+  display: flex;
+  animation: npp-pop 0.15s ease-out;
+}
+
+@keyframes npp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Audio & Subtitle 2-Column Panel --- */
+.npp-col {
+  min-width: 195px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding: 0 6px;
+}
+
+.npp-col + .npp-col {
+  border-left: 1px solid #555;
+}
+
+.npp-col h4 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--npp-text);
+  padding: 0 22px 12px;
+  margin: 0;
+}
+
+.npp-col::-webkit-scrollbar,
+.npp-speed-panel::-webkit-scrollbar {
+  width: 5px;
+}
+
+.npp-col::-webkit-scrollbar-thumb,
+.npp-speed-panel::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 3px;
+}
+
+.npp-opt {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: 0;
+  color: var(--npp-dim);
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  padding: 8px 18px 8px 0;
+  cursor: pointer;
+  gap: 6px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.npp-opt:hover {
+  background: #3a3a3a;
+  color: #fff;
+}
+
+.npp-opt.active {
+  color: #fff;
+  font-weight: 700;
+}
+
+.npp-opt .npp-ck {
+  width: 30px;
+  text-align: center;
+  opacity: 0;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.npp-opt.active .npp-ck {
+  opacity: 1;
+}
+
+.npp-track-name {
+  flex: 1;
+}
+
+.npp-track-badge {
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--npp-dim);
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.4px;
+}
+
+.npp-track-loading {
+  color: var(--npp-dim);
+  font-size: 14px;
+  padding: 14px 22px;
+}
+
+/* --- Speed Panel --- */
+.npp-speed-panel {
+  flex-direction: column;
+  min-width: 130px;
+  padding: 12px 6px;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+/* --- Help Panel --- */
+.npp-help-panel {
+  width: min(300px, 85vw);
+  padding: 18px 22px;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--npp-dim);
+}
+
+.npp-help-panel b {
+  color: #fff;
+  font-family: monospace;
+  background: #444;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-right: 8px;
+}
+
+/* --- LR Not Detected Info --- */
+#npp-lr-info {
+  position: absolute;
+  bottom: 62px;
+  right: 90px;
+  background: var(--npp-panel);
+  border-radius: 4px;
+  padding: 12px 16px;
+  color: var(--npp-dim);
+  font-size: 13px;
+  display: none;
+  max-width: 240px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+  z-index: 10;
+  line-height: 1.4;
+}
+
+#npp-lr-info.visible {
+  display: block;
+}
+
+/* --- Responsive --- */
+@media (max-width: 700px) {
+  .npp-panel {
+    right: -80px;
+  }
+  .npp-aud-panel {
+    flex-direction: column;
+    max-height: 55vh;
+    overflow: auto;
+  }
+  .npp-col + .npp-col {
+    border-left: 0;
+    border-top: 1px solid #555;
+    margin-top: 8px;
+    padding-top: 12px;
+  }
+  #npp-title,
+  .npp-hide-s {
+    display: none;
+  }
+  .npp-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .npp-btn svg {
+    width: 24px;
+    height: 24px;
+  }
+  #npp-controls-row {
+    gap: 4px;
+  }
+}
+
+/* --- Hide Netflix native controls when our player is active --- */
+.npp-active .watch-video--bottom-controls-container,
+.npp-active .PlayerControlsNeo__bottom-controls,
+.npp-active .watch-video--controls-container,
+.npp-active .controls-full-hit-zone,
+.npp-active .watch-video--back-container {
+  display: none !important;
+}
