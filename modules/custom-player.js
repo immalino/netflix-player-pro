@@ -280,9 +280,14 @@
         }
 
         clearTimeout(this._clickTimer);
+        if (ev.detail >= 2 || (this._lastDblClickAt && Date.now() - this._lastDblClickAt < 400)) {
+          return;
+        }
+
         this._clickTimer = setTimeout(() => {
+          this._lastSingleClickToggleAt = Date.now();
           this.togglePlay();
-        }, 220);
+        }, 300);
       }, true);
 
       this.video.addEventListener('dblclick', (ev) => {
@@ -291,6 +296,15 @@
         ev.stopPropagation();
         ev.stopImmediatePropagation();
         clearTimeout(this._clickTimer);
+        this._lastDblClickAt = Date.now();
+
+        // Jika double-click terjadi tepat setelah timer single-click sempat men-toggle play/pause, kembalikan
+        if (this._lastSingleClickToggleAt && Date.now() - this._lastSingleClickToggleAt < 250) {
+          this._lastSingleClickToggleAt = 0;
+          if (this.video.paused) this.video.play().catch(() => {});
+          else this.video.pause();
+        }
+
         this.toggleFS();
       }, true);
 
